@@ -7,7 +7,7 @@
   const str = (p, n) => new TextDecoder().decode(new Uint8Array(memory.buffer, p, n));
   const { instance } = await WebAssembly.instantiateStreaming(fetch("hello.wasm"), {
     env: {
-      js_print: (p, n) => { out.textContent += str(p, n) + "\n"; },
+      js_print: (p, n) => { out.textContent += str(p, n); },
       js_panic: (p, n) => { throw new Error("Roc crashed: " + str(p, n)); },
     },
   });

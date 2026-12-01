@@ -6,9 +6,9 @@ const str = (ptr, len) => new TextDecoder().decode(new Uint8Array(memory.buffer,
 
 const { instance } = await WebAssembly.instantiate(bytes, {
   env: {
-    js_print: (ptr, len) => console.log(str(ptr, len)),
+    js_print: (ptr, len) => process.stdout.write(str(ptr, len)),
     js_panic: (ptr, len) => { throw new Error("Roc crashed: " + str(ptr, len)); },
   },
 });
 memory = instance.exports.memory;
-instance.exports.wasm_main();
+process.exitCode = instance.exports.wasm_main();

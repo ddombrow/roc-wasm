@@ -1,5 +1,6 @@
 //! Minimal wasm32 host for a Roc app.
-//! Imports `env.js_print` / `env.js_panic` from JavaScript, exports `wasm_main`.
+//! Imports `env.js_print` / `env.js_panic` from JavaScript, exports `wasm_main`,
+//! which runs the app and returns its exit code.
 const std = @import("std");
 
 extern "env" fn js_print(ptr: [*]const u8, len: usize) void;
@@ -25,6 +26,13 @@ const RocStr = extern struct {
         }
         return self.bytes.?[0..self.length];
     }
+};
+
+// ---- RocList (3 words). An empty list is all zeros.
+const RocList = extern struct {
+    bytes: ?[*]u8,
+    length: usize,
+    capacity_or_alloc_ptr: usize,
 };
 
 // ---- Allocator: size-prefixed so dealloc (which gets no length) can free.
@@ -76,14 +84,15 @@ comptime {
 }
 
 // ---- Hosted functions (names match the `hosted` block in main.roc)
-export fn roc_stdout_line(str: RocStr) callconv(.c) void {
+export fn roc_echo(str: RocStr) callconv(.c) void {
     const s = str.asSlice();
     js_print(s.ptr, s.len);
 }
 
 // ---- Entry point
-extern fn roc_main() callconv(.c) void;
+extern fn roc_main(args: RocList) callconv(.c) i32;
 
-export fn wasm_main() void {
-    roc_main();
+/// Runs the app with no arguments and returns its exit code.
+export fn wasm_main() i32 {
+    return roc_main(.{ .bytes = null, .length = 0, .capacity_or_alloc_ptr = 0 });
 }
