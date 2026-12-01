@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Roc WASM Hello</title>
+<pre id="out"></pre>
+<script type="module">
+  let memory;
+  const str = (p, n) => new TextDecoder().decode(new Uint8Array(memory.buffer, p, n));
+  const { instance } = await WebAssembly.instantiateStreaming(fetch("hello.wasm"), {
+    env: {
+      js_print: (p, n) => { out.textContent += str(p, n) + "\n"; },
+      js_panic: (p, n) => { throw new Error("Roc crashed: " + str(p, n)); },
+    },
+  });
+  memory = instance.exports.memory;
+  instance.exports.wasm_main();
+</script>
